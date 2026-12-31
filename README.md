@@ -9,8 +9,8 @@ provides the zone bookkeeping service (`zoned`: quota, pid ownership,
 generation, spawn/kill delegation, DMA-domain binding, zone VM binding).
 
 What a zone *contains* is policy — and this repository is that policy layer.
-It replaces the zone-related part of the retired `easy-os-cube` repository
-(no OCI registry/TLS/Dockerfile builder/desktop compositor here).
+It replaces the retired `easy-os-cube` repository (zone policy only; no OCI
+registry/TLS/Dockerfile builder/desktop compositor here).
 
 ## Presets (defaults, not hard types)
 
@@ -70,5 +70,5 @@ cargo run -p zone-plan -- nickel/examples/system.ncl
   provide services, and does not touch the kernel.
 - Kernel: `easy-os-kernel`. Mechanism services: `easy-os-coreland`
   (`zoned`, `vmmd`, `displayd`, ...). Linux ABI server: `unixulator` (external).
-- The retired `easy-os-cube` repository is superseded by this repo for zone
-  policy; `cube`'s OCI registry/TLS/builder/desktop pieces are out of scope.
+- This repo supersedes the retired `easy-os-cube` repository for zone policy;
+  its OCI registry/TLS/builder/desktop pieces are out of scope.
