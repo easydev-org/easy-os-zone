@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["zone", "zone-plan"]
+members = ["zone", "zone-plan", "policy"]
 
 [workspace.dependencies]
 nickel-lang-core = { version = "0.19.0", default-features = false }

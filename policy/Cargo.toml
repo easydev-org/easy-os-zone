@@ -1,0 +1,12 @@
+[package]
+name = "zone-policy"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "zone_policy"
+path = "src/lib.rs"
+
+[dependencies]
+easy-zone = { path = "../zone" }
+serde = { workspace = true }

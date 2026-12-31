@@ -16,7 +16,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustc --version
       - name: Host tests (easy-zone + zone-plan)
-        run: cargo test -p easy-zone -p zone-plan --target x86_64-unknown-linux-gnu
+        run: cargo test -p easy-zone -p zone-plan -p zone-policy --target x86_64-unknown-linux-gnu
       - name: Nickel examples
         run: |
           cargo run -p zone-plan -- --check nickel/examples/system.ncl

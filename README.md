@@ -42,11 +42,12 @@ coreland services; a bare zone can still start its own `displayd`.
 | path | role |
 |---|---|
 | `zone/` (`easy-zone` lib) | `Preset`, `ZoneConfig`, `DisplayAlloc`, `VmConfig`, `ZoneService`, `ZonePlan` (ordered `zoned` ops), `DisplayPlan`, validation, JSON round-trip |
+| `policy/` (`zone-policy` lib) | placement (caps/mem filter, rotating), per-workload and cluster quota, restart cap/health, reconcile (reap/scale up/down), rollout (generation bump on template change); host-testable via the `Spawner` trait |
 | `zone-plan/` (`zone-plan` bin) | evaluates a Nickel zone file (`nickel-lang-core`) into validated `ZoneConfig`s; prints JSON (`plan`) or the `zoned` op sequence (`--ops`) or validates only (`--check`) |
 | `nickel/examples/system.ncl` | four presets + partial sharing example |
 | `nickel/examples/partial.ncl` | partial sharing + dedicated display example |
 | `docs/` | model, `zoned` protocol mapping, relation to coreland |
-| `.github/workflows/ci.yml` | host tests + Nickel example checks (manual `workflow_dispatch`, same convention as the other easyos repos) |
+| `.github/workflows/ci.yml` | host tests (easy-zone/zone-plan/zone-policy) + Nickel example checks (manual `workflow_dispatch`, same convention as the other easyos repos) |
 
 ## Quick start
 

@@ -24,6 +24,13 @@
   `OP_DESTROY_ZONE=1023`, `OP_ZONE_VM_CREATE=1024`, `OP_ZONE_VM_RUN=1025`,
   `OP_ZONE_VM_DESTROY=1026`.
 
+- `policy/src/lib.rs` (`zone-policy`): `Workload`/`Replica`/`Spawner`,
+  `ZoneTable::place` (caps mask + memory limit + rotation), `reconcile`
+  (reap dead, scale down, restart up to `max_restarts`, unhealthy slots keep a
+  desired slot, `quota_max` rejection), `apply` (template change kills live
+  replicas, resets the restart budget and bumps `generation`), `stop`,
+  `pack_status`.
+
 ## Invariants (checked by `cargo test`)
 
 - A `bare` preset must not share coreland services (it may start its own).
@@ -39,7 +46,7 @@
 
 - Rust edition 2021; `#![forbid(unsafe_code)]` in `easy-zone`.
 - Host tests run on `x86_64-unknown-linux-gnu`:
-  `cargo test -p easy-zone -p zone-plan --target x86_64-unknown-linux-gnu`.
+  `cargo test -p easy-zone -p zone-plan -p zone-policy --target x86_64-unknown-linux-gnu`.
 - Nickel examples are checked by CI: `zone-plan --check nickel/examples/*.ncl`.
 - No kernel/coreland dependency at build time: the crate is policy only; the
   `zoned` op codes are duplicated constants (keep them in sync with
