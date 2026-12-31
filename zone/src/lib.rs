@@ -31,8 +31,15 @@
 //! The crate is `std`-less and pure data so it can be used both by host-side
 //! planners (`zone-plan` binary / Nickel) and by ring-3 services.
 
+#![no_std]
 #![forbid(unsafe_code)]
 
+extern crate alloc;
+
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 
 /// coreland service names a zone can share (`shared`).
@@ -280,10 +287,12 @@ impl ZoneConfig {
     }
 
     /// Serialize to a compact JSON string (the zone manifest fragment).
+    #[cfg(feature = "std")]
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).unwrap_or_default()
     }
     /// Parse a zone manifest fragment from JSON.
+    #[cfg(feature = "std")]
     pub fn from_json(s: &str) -> Result<ZoneConfig, String> {
         serde_json::from_str(s).map_err(|e| format!("zone json: {}", e))
     }

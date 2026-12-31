@@ -20,7 +20,15 @@
 //!
 //! Everything here is `#![forbid(unsafe_code)]` and deterministic.
 
+#![no_std]
 #![forbid(unsafe_code)]
+
+extern crate alloc;
+
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec;
+use alloc::vec::Vec;
 
 pub mod driver;
 

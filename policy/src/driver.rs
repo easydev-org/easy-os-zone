@@ -33,6 +33,9 @@ pub mod op {
     pub const KILL: u32 = 1011;
     pub const SET_QUOTA: u32 = 1015;
     pub const DESTROY_ZONE: u32 = 1023;
+    /// zoned `OP_ZONE_PID_ALIVE` (1028): word0 = zone, word1 = pid ->
+    /// reply 1 when the pid is still running (delegated OP_WAIT), 0 otherwise.
+    pub const PID_ALIVE: u32 = 1028;
 }
 
 /// FNV-1a 32 name hash used by `easy_svc::name::name_hash` / `initctl`.
@@ -94,6 +97,17 @@ impl<I: ZoneIpc> ZonedDriver<I> {
         self.ipc.call(op::PING, &[]).ok() == Some(0x5a4f4e45)
     }
 
+    /// Admin: set a zone's dynamic-instance quota (`OP_SET_QUOTA`).
+    pub fn ipc_set_quota(&mut self, zone: u8, quota: u32) -> Result<(), u32> {
+        self.ipc.call(op::SET_QUOTA, &[zone as u64, quota as u64]).map(|_| ())
+    }
+
+    /// Kill a raw pid in `zone` without touching the driver's replica table
+    /// (out-of-band failure injection for self-heal tests).
+    pub fn kill_raw(&mut self, zone: u8, pid: u64) {
+        let _ = self.ipc.call(op::KILL, &[zone as u64, pid]);
+    }
+
     /// Live pids of `zone` per `zoned` (`OP_STATUS` low 16 bits = live count).
     fn live_count(&mut self, zone: u8) -> Option<u32> {
         let w = self.ipc.call(op::STATUS, &[zone as u64]).ok()?;
@@ -121,12 +135,17 @@ impl<I: ZoneIpc> Spawner for ZonedDriver<I> {
     }
 
     fn alive(&mut self, id: u64) -> bool {
-        let z = replica_zone(id);
-        let Some(&(_, _, _pid)) = self.live.iter().find(|&&(i, _, _)| i == id) else { return false };
-        // The zone's live count must be > 0 and the replica not killed; a
-        // precise pid-level check is `OP_STATUS`'s low 16 bits plus the
-        // driver's own killed list (a killed replica is removed by `kill`).
-        self.live_count(z).map(|n| n > 0).unwrap_or(false)
+        let Some(&(_, z, pid)) = self.live.iter().find(|&&(i, _, _)| i == id) else { return false };
+        // Precise pid-level liveness: ask zoned (`OP_ZONE_PID_ALIVE`), which
+        // delegates to init's OP_WAIT for that pid. Falls back to the zone's
+        // live count when the service does not implement the pid op.
+        match self.ipc.call(op::PID_ALIVE, &[z as u64, pid]) {
+            Ok(v) => v != 0,
+            Err(38 /* ENOSYS */) | Err(3 /* EINVAL old zoned */) => {
+                self.live_count(z).map(|n| n > 0).unwrap_or(false)
+            }
+            Err(_) => false,
+        }
     }
 
     fn kill(&mut self, id: u64) {
@@ -174,6 +193,12 @@ mod tests {
                 self::op::STATUS => {
                     let z = words[0];
                     Ok(self.live.get(&z).copied().unwrap_or(0) as u64)
+                }
+                self::op::PID_ALIVE => {
+                    let z = words[0]; let pid = words[1];
+                    let alive = self.spawns.iter().any(|&(sz, p)| sz == z && p == pid)
+                        && !self.killed.iter().any(|&(kz, p)| kz == z && p == pid);
+                    Ok(alive as u64)
                 }
                 _ => Err(38),
             }

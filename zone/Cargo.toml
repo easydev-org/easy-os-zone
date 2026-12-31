@@ -7,6 +7,11 @@ edition = "2021"
 name = "easy_zone"
 path = "src/lib.rs"
 
+[features]
+default = ["std"]
+std = ["serde/std", "serde_json"]
+alloc = ["serde/alloc"]
+
 [dependencies]
-serde = { workspace = true }
-serde_json = { workspace = true }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1", optional = true }
