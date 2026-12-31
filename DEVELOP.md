@@ -49,6 +49,9 @@
 
 - Nickel `deserialize` yields `f64` for integer literals; do not use `u8/u16`
   directly in the `ZoneNcl*` structs.
+- `zone-plan --zone-env` emits the line format `zoned` parses (not JSON);
+  `easy-manifests --zone-env` injects it into `zoned`'s env and replaces any
+  existing `ZONE_PLAN=` entry.
 - `display = { kind = "head", head = 255 }` is the "next free head" sentinel
   in `zone-plan` (allocated from `DisplayPlan`); explicit heads reserve their
   slot and duplicates fail.

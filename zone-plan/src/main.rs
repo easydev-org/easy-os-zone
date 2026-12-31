@@ -4,6 +4,7 @@
 //! Usage:
 //!   zone-plan plan.ncl                 # JSON: {zones:[ZoneConfig...], display:{...}}
 //!   zone-plan --ops plan.ncl           # one line per zoned op: "<zone> <op> <words...>"
+//!   zone-plan --zone-env plan.ncl      # ZONE_PLAN=<line format> startup env for zoned
 //!   zone-plan --check plan.ncl         # validate only (exit 1 on error)
 //!
 //! The Nickel file returns `{ zones = [ ... ], display_heads = 4 }` where each
@@ -191,13 +192,13 @@ fn main() {
         //   zone=<name>;preset=<p>;quota=<n>;services=<a,b>;dma=<rid,rid>;vm=<pages>
         // (the no_std zoned parses this without a JSON dependency).
         let mut recs: Vec<String> = Vec::new();
-        for z in &out_zones {
+        for (i, z) in out_zones.iter().enumerate() {
             let svcs: Vec<String> = z.services.iter().map(|s| s.name.clone()).collect();
             let dma: Vec<String> = z.dma_rids.iter().map(|r| r.to_string()).collect();
             let vm = z.vm.as_ref().map(|v| v.guest_pages).unwrap_or(0);
             recs.push(format!(
-                "zone={};preset={};quota={};services={};dma={};vm={}",
-                z.name, z.preset.as_str(), z.quota, svcs.join(","), dma.join(","), vm));
+                "idx={};zone={};preset={};quota={};services={};dma={};vm={}",
+                i, z.name, z.preset.as_str(), z.quota, svcs.join(","), dma.join(","), vm));
         }
         println!("ZONE_PLAN={}", recs.join("|"));
         return;
@@ -217,10 +218,10 @@ mod tests {
         let z = ZoneConfig::vm("vm-1", 4).with_quota(1).with_dma(24);
         let svcs: Vec<String> = z.services.iter().map(|s| s.name.clone()).collect();
         let dma: Vec<String> = z.dma_rids.iter().map(|r| r.to_string()).collect();
-        let line = format!("zone={};preset={};quota={};services={};dma={};vm={}",
+        let line = format!("idx=3;zone={};preset={};quota={};services={};dma={};vm={}",
             z.name, z.preset.as_str(), z.quota, svcs.join(","), dma.join(","),
             z.vm.as_ref().map(|v| v.guest_pages).unwrap_or(0));
-        assert_eq!(line, "zone=vm-1;preset=vm;quota=1;services=;dma=24;vm=4");
+        assert_eq!(line, "idx=3;zone=vm-1;preset=vm;quota=1;services=;dma=24;vm=4");
         assert!(line.len() < 120);
     }
 

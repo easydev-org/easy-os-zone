@@ -57,6 +57,13 @@ cargo run -p zone-plan -- --ops nickel/examples/system.ncl
 cargo run -p zone-plan -- nickel/examples/system.ncl
 ```
 
+`--zone-env` prints `ZONE_PLAN=<line format>` (a startup env entry for
+`zoned`; pass it to `easy-manifests --zone-env "<line>"` or
+`--zone-env @file` to inject it into the `zoned` service env, replacing any
+`ZONE_PLAN=` from the ncl). The line format is
+`idx=<n>;zone=<name>;preset=<p>;quota=<n>;services=<a,b>;dma=<rid,rid>;vm=<pages>`
+(`|` separates zones).
+
 `--ops` prints one line per `zoned` operation (`<zone> <op> <words...>`,
 `(run)` / `(destroy)` markers), using the coreland `easy_svc::zone` op codes:
 `OP_SET_QUOTA(1015)`, `OP_SPAWN(1010)`, `OP_BIND_DOMAIN(1022)`,
