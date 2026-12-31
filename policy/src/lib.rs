@@ -22,6 +22,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod driver;
+
 use easy_zone::{Preset, ZoneConfig};
 
 /// A workload template (what to run) + its policy knobs.
@@ -100,6 +102,14 @@ impl ZoneTable {
     pub fn new(zones: Vec<ZoneConfig>) -> Self { ZoneTable { zones } }
     pub fn len(&self) -> usize { self.zones.len() }
     pub fn is_empty(&self) -> bool { self.zones.is_empty() }
+
+    /// The zones to try, in placement order (rotation from `replica_index`),
+    /// without the caps/memory filter — the IPC driver asks `zoned` and falls
+    /// through to the next zone on error. Used by the ring-3 driver.
+    pub fn order_for(&self, _w: &Workload, replica_index: usize) -> Vec<u8> {
+        let n = self.zones.len();
+        (0..n).map(|k| ((replica_index + k) % n) as u8).collect()
+    }
 
     /// Choose a zone for a replica: rotate by `replica_index`; the zone must
     /// satisfy the capability mask and its memory limit (replicas * quota_mem
